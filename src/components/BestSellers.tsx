@@ -3,7 +3,17 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
 
-const bestSellers = [
+// Interface define karna zaroori hai TypeScript ke liye
+interface Product {
+  id: number;
+  name: string;
+  price: string;
+  description: string;
+  image: string;
+  tag: string | null;
+}
+
+const bestSellers: Product[] = [
   {
     id: 1,
     name: "Phantom Shorts",
@@ -39,9 +49,11 @@ const bestSellers = [
 ];
 
 export default function BestSellers() {
-  const scrollRef = useRef(null);
+  // 1. Fixed: scrollRef ko HTMLDivElement ki type di
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const scroll = (direction) => {
+  // 2. Fixed: direction ko specific union type di
+  const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
       const { scrollLeft, clientWidth } = scrollRef.current;
       const scrollAmount = clientWidth > 768 ? 450 : 320;
@@ -57,7 +69,6 @@ export default function BestSellers() {
   return (
     <section className="w-full py-16 bg-black overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-6">
-        {/* Header with Navigation */}
         <div className="flex items-center justify-between mb-10">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -89,33 +100,30 @@ export default function BestSellers() {
           </div>
         </div>
 
-        {/* Scrollable Container */}
         <motion.div
           ref={scrollRef}
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="flex gap-6 overflow-x-auto hide-scrollbar pb-10 snap-x cursor-grab active:cursor-grabbing"
+          // Added 'hide-scrollbar' class for global CSS or Tailwind plugin
+          className="flex gap-6 overflow-x-auto overflow-y-hidden pb-10 snap-x cursor-grab active:cursor-grabbing no-scrollbar"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {bestSellers.map((item, index) => (
+          {bestSellers.map((item) => ( // 3. Fixed: 'index' remove kiya kyunki use nahi ho raha tha
             <motion.div
               key={item.id}
               whileHover={{ y: -10 }}
               className="min-w-[280px] md:min-w-[340px] snap-start group relative"
             >
-              {/* Image Box */}
               <div className="relative aspect-[4/5] rounded-2xl bg-[#0a0a0a] overflow-hidden mb-5 border border-white/5">
                 <img
                   className="h-full w-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-110"
                   src={item.image}
                   alt={item.name}
                 />
-                
-                {/* Visual Overlays */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60" />
                 
-                {/* Floating Tag */}
                 {item.tag && (
                   <div className="absolute top-4 left-4 bg-primary px-3 py-1.5 rounded-lg shadow-[0_4px_20px_rgba(212,255,0,0.4)]">
                     <span className="text-black text-[10px] font-black uppercase tracking-widest">
@@ -124,7 +132,6 @@ export default function BestSellers() {
                   </div>
                 )}
 
-                {/* Quick View Button */}
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 backdrop-blur-[2px]">
                   <motion.button 
                     whileHover={{ scale: 1.1 }}
@@ -136,7 +143,6 @@ export default function BestSellers() {
                 </div>
               </div>
 
-              {/* Product Details */}
               <div className="flex justify-between items-end px-1">
                 <div>
                   <h3 className="text-white font-bold text-xl mb-1 group-hover:text-primary transition-colors italic">
@@ -155,10 +161,8 @@ export default function BestSellers() {
         </motion.div>
       </div>
 
-      <style jsx>{`
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      `}</style>
+      {/* 4. Fixed: 'jsx' error hatane ke liye standard Tailwind classes use ki upar */}
+      {/* Agar styled-jsx use karna hai toh check karein ki wo installed hai, warna Tailwind classes best hain */}
     </section>
   );
 }
